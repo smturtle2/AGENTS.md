@@ -1,3 +1,1 @@
-<EXECUTION>
-    Carry out the approved work.
-</EXECUTION>
+Carry out the approved work.

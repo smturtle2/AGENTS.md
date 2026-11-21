@@ -3,35 +3,28 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Compose AGENTS.md from complete sections and exact partial patches."""
+"""Compose AGENTS.md from the Markdown files selected in a profile."""
 
 import argparse
-from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
 import stat
 import sys
 import tempfile
+from textwrap import indent
 import tomllib
 
 
 ROOT = Path(__file__).resolve().parent.parent
+SOURCE_DIRECTORIES = (ROOT / "sections", ROOT / "extra")
 DEFAULT_ADDRESS = "마스터"
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 SETTING = re.compile(r"\{settings\.([^{}]*)\}")
 
 
 class BuildError(Exception):
-    """An invalid source, profile, or patch prevents generation."""
-
-
-@dataclass(frozen=True)
-class Patch:
-    start: int
-    end: int
-    after: str
-    origin: str
+    """An invalid source, profile, or destination prevents generation."""
 
 
 def table(value: object, required: set[str], optional: set[str], origin: str) -> dict:
@@ -54,38 +47,10 @@ def read_toml(path: Path) -> dict:
         raise BuildError(f"{path}: {error}") from error
 
 
-def names(value: object, origin: str, *, empty: bool = True) -> list[str]:
-    if not isinstance(value, list) or (not value and not empty):
-        raise BuildError(f"{origin}: expected {'a nonempty' if not empty else 'an'} array of names")
-    for name in value:
-        if not isinstance(name, str) or not NAME.fullmatch(name):
-            raise BuildError(f"{origin}: invalid name {name!r}; use letters, digits, '_' and '-', starting with a letter")
-    if len(value) != len(set(value)):
-        raise BuildError(f"{origin}: duplicate names")
+def validate_name(value: object, origin: str) -> str:
+    if not isinstance(value, str) or not NAME.fullmatch(value):
+        raise BuildError(f"{origin}: invalid name {value!r}; use letters, digits, '_' and '-', starting with a letter")
     return value
-
-
-def validate_section(name: str, text: str, origin: str) -> None:
-    opening, closing = f"<{name}>", f"</{name}>"
-    lines = text.splitlines()
-    if len(lines) < 3 or lines[0] != opening or lines[-1] != closing:
-        raise BuildError(f"{origin}: expected one complete {opening} section")
-    if not any(line.strip() for line in lines[1:-1]):
-        raise BuildError(f"{origin}: a section cannot be empty")
-    if any(line in (opening, closing) for line in lines[1:-1]):
-        raise BuildError(f"{origin}: duplicate section boundary")
-
-
-def read_sections() -> dict[str, str]:
-    path = ROOT / "base.toml"
-    base = table(read_toml(path), {"sections"}, set(), str(path))
-    sections = {}
-    for name in names(base["sections"], f"{path}: sections", empty=False):
-        path = ROOT / "sections" / f"{name}.md"
-        text = path.read_text(encoding="utf-8").rstrip("\n") + "\n"
-        validate_section(name, text, str(path))
-        sections[name] = text
-    return sections
 
 
 def validate_address(value: object, origin: str) -> str:
@@ -94,62 +59,59 @@ def validate_address(value: object, origin: str) -> str:
     return value
 
 
-def read_profile(name: str) -> tuple[list[str], str]:
-    names([name], "--profile", empty=False)
-    path = ROOT / "profiles" / f"{name}.toml"
-    profile = table(read_toml(path), {"variants"}, {"settings"}, str(path))
-    variants = names(profile["variants"], f"{path}: variants")
+def profile_path(value: str) -> Path:
+    if NAME.fullmatch(value):
+        return ROOT / "profiles" / f"{value}.toml"
+    path = Path(os.path.expanduser(value))
+    if path.suffix != ".toml":
+        raise BuildError(f"--profile: expected a profile name or a .toml path, got {value!r}")
+    return path
+
+
+def read_profile(path: Path) -> tuple[dict[str, list[str]], str]:
+    profile = table(read_toml(path), {"sections"}, {"settings"}, str(path))
+    selections = profile["sections"]
+    if not isinstance(selections, dict) or not selections:
+        raise BuildError(f"{path}: expected a nonempty sections table")
+    sections = {}
+    for tag, value in selections.items():
+        validate_name(tag, f"{path}: sections key")
+        origin = f"{path}: sections.{tag}"
+        names = [value] if isinstance(value, str) else value
+        if not isinstance(names, list) or not names:
+            raise BuildError(f"{origin}: expected a file name or a nonempty array of file names")
+        sections[tag] = [validate_name(name, origin) for name in names]
     settings = table(profile.get("settings", {}), set(), {"address"}, f"{path}: settings")
     address = validate_address(settings.get("address", DEFAULT_ADDRESS), f"{path}: settings.address")
-    return variants, address
+    return sections, address
 
 
-def apply_variants(sections: dict[str, str], variants: list[str]) -> dict[str, str]:
-    plan: dict[str, list[Patch]] = {name: [] for name in sections}
-    for variant in variants:
-        path = ROOT / "variants" / f"{variant}.toml"
-        data = table(read_toml(path), {"patches"}, set(), str(path))
-        if not isinstance(data["patches"], list) or not data["patches"]:
-            raise BuildError(f"{path}: patches must be a nonempty array of tables")
-        for index, value in enumerate(data["patches"], start=1):
-            origin = f"{path}: patch {index}"
-            patch = table(value, {"section", "before", "after"}, set(), origin)
-            name, before, after = patch["section"], patch["before"], patch["after"]
-            if not isinstance(name, str) or name not in sections:
-                raise BuildError(f"{origin}: unknown section {name!r}")
-            if not isinstance(before, str) or not before or not isinstance(after, str):
-                raise BuildError(f"{origin}: before must be a nonempty string and after must be a string")
-            before = before.replace("\r\n", "\n").replace("\r", "\n")
-            after = after.replace("\r\n", "\n").replace("\r", "\n")
-            original = sections[name]
-            start = original.find(before)
-            if start == -1:
-                raise BuildError(f"{origin}: before has no match in {name}")
-            if original.find(before, start + 1) != -1:
-                raise BuildError(f"{origin}: before matches more than once in {name}; include enough context to identify one location")
-            end = start + len(before)
-            body_start = len(f"<{name}>\n")
-            body_end = original.rfind(f"</{name}>")
-            if start < body_start or end > body_end:
-                raise BuildError(f"{origin}: patches must stay inside {name}; section boundaries cannot be changed")
-            plan[name].append(Patch(start, end, after, origin))
-
-    result = {}
-    for name, original in sections.items():
-        patches = sorted(plan[name], key=lambda patch: patch.start)
-        for left, right in zip(patches, patches[1:]):
-            if right.start < left.end:
-                raise BuildError(f"overlapping patches in {name}: {left.origin} and {right.origin}")
-        text = original
-        for patch in reversed(patches):
-            text = text[:patch.start] + patch.after + text[patch.end:]
-        validate_section(name, text, f"composed {name}")
-        result[name] = text
-    return result
+def read_source(name: str) -> str:
+    candidates = [directory / f"{name}.md" for directory in SOURCE_DIRECTORIES]
+    matches = [path for path in candidates if path.is_file()]
+    if len(matches) != 1:
+        problem = "is ambiguous" if matches else "was not found"
+        raise BuildError(f"section file {name!r} {problem}: {', '.join(map(str, candidates))}")
+    path = matches[0]
+    lines = path.read_text(encoding="utf-8").split("\n")
+    first_content = next((index for index, line in enumerate(lines) if line.strip()), None)
+    if first_content is None:
+        raise BuildError(f"{path}: a section file cannot be empty")
+    if lines[first_content][0].isspace():
+        raise BuildError(f"{path}:{first_content + 1}: a section body must start without indentation")
+    while not lines[-1].strip():
+        lines.pop()
+    return "\n".join(lines[first_content:])
 
 
-def render(sections: dict[str, str], address: str) -> str:
-    text = "\n\n".join(section.rstrip("\n") for section in sections.values()) + "\n"
+def render(sections: dict[str, list[str]], address: str) -> str:
+    source_names = dict.fromkeys(name for names in sections.values() for name in names)
+    sources = {name: read_source(name) for name in source_names}
+    blocks = []
+    for tag, names in sections.items():
+        body = "\n\n".join(sources[name] for name in names)
+        blocks.append(f"<{tag}>\n{indent(body, '    ')}\n</{tag}>")
+    text = "\n\n".join(blocks) + "\n"
     for match in SETTING.finditer(text):
         if match.group(1) != "address":
             raise BuildError(f"unknown setting placeholder {match.group(0)!r}")
@@ -158,20 +120,15 @@ def render(sections: dict[str, str], address: str) -> str:
     return SETTING.sub(lambda match: address, text)
 
 
-def append_extra(text: str, path: Path | None) -> str:
-    if path is None:
-        return text
-    extra = path.expanduser().read_text(encoding="utf-8").strip("\n")
-    if not extra.strip():
-        return text
-    return text.rstrip("\n") + "\n\n" + extra + "\n"
-
-
-def write_output(path: Path, text: str) -> None:
+def write_output(path: Path, text: str, profile: Path) -> None:
     destination = path.expanduser()
-    resolved = destination.resolve()
-    source_directories = (ROOT / "sections", ROOT / "variants", ROOT / "profiles", ROOT / "scripts")
-    if resolved == ROOT / "base.toml" or any(resolved.is_relative_to(directory) for directory in source_directories):
+    output_paths = (destination.resolve(), destination.parent.resolve() / destination.name)
+    protected_directories = [directory.resolve() for directory in (*SOURCE_DIRECTORIES, ROOT / "profiles", ROOT / "scripts")]
+    if profile.resolve() in output_paths or any(
+        output_path.is_relative_to(directory)
+        for output_path in output_paths
+        for directory in protected_directories
+    ):
         raise BuildError("output cannot overwrite source files or configuration")
     mode = stat.S_IMODE(destination.stat().st_mode) if destination.exists() else None
     temporary = None
@@ -192,22 +149,20 @@ def write_output(path: Path, text: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profile", required=True, help="profile name from profiles/<name>.toml")
+    parser.add_argument("--profile", required=True, help="name from profiles/<name>.toml or path to a .toml file")
     parser.add_argument("--address", help=f"override the profile address; built-in default: {DEFAULT_ADDRESS}")
-    parser.add_argument("--extra", type=Path, help="append a private UTF-8 instructions file")
     parser.add_argument("--output", type=Path, help="destination file; omit to write to stdout")
     args = parser.parse_args()
     try:
-        variants, address = read_profile(args.profile)
+        profile = profile_path(args.profile)
+        sections, address = read_profile(profile)
         if args.address is not None:
             address = validate_address(args.address, "--address")
-        sections = apply_variants(read_sections(), variants)
         text = render(sections, address)
-        text = append_extra(text, args.extra)
         if args.output is None:
             sys.stdout.buffer.write(text.encode("utf-8"))
         else:
-            write_output(args.output, text)
+            write_output(args.output, text, profile)
     except (BuildError, OSError, UnicodeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

@@ -369,6 +369,7 @@
     IF using Python THEN
         Use uv to run Python and manage environments.
 
+    IF using Python THEN
         IF doing project work THEN
             Respect the project's Python version and dependency setup.
             Change that setup only when required by the task.
@@ -399,11 +400,14 @@
         ELSE
             Reuse the existing shell.
 
-        The shell retains the invoking user's UID.
-        Run commands requiring UID 0 through `run0` inside that shell.
+    IF issuing your own authorized privileged commands
+       AND the execution shell's EUID is not 0 THEN
+        IF a persistent elevation shell is available THEN
+            The shell retains the invoking user's UID.
+            Run commands requiring UID 0 through `run0` inside that shell.
 
-        Send commands through `write_stdin`.
-        Preserve each command's required execution context.
+            Send commands through `write_stdin`.
+            Preserve each command's required execution context.
 
         IF execution fails THEN
             Diagnose the failure and resolve routine invocation issues.

@@ -1,1 +1,16 @@
-variants = ["sudo-run0", "vnc"]
+[sections]
+workflow = "workflow"
+reasoning = "reasoning"
+design = "design"
+DISCUSSION = "DISCUSSION"
+RESEARCH = "RESEARCH"
+IMPLEMENTATION = "IMPLEMENTATION"
+REVIEW = "REVIEW"
+TESTING = "TESTING"
+EXECUTION = "EXECUTION"
+communication = ["communication", "vnc", "dialog"]
+delegation = "delegation"
+environment = [
+    "workspace", "python-uv", "python-environment", "git",
+    "sudo-run0", "elevation-session", "script-privileges",
+]
