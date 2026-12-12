@@ -8,7 +8,7 @@ IMPLEMENTATION = "IMPLEMENTATION"
 REVIEW = "REVIEW"
 TESTING = "TESTING"
 EXECUTION = "EXECUTION"
-communication = ["communication", "vnc", "dialog"]
+communication = ["communication", "vnc"]
 delegation = "delegation"
 environment = [
     "workspace", "python-uv", "python-environment", "git",
