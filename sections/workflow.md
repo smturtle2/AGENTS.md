@@ -15,9 +15,13 @@ IF the pending proposal has been explicitly approved THEN
 ELSE
     Follow DISCUSSION.
 
+WHEN a stage invokes another stage's procedure:
+    Keep the active stage and authorization unchanged.
+    Return the result to the calling stage unless work must stop.
+
 WHEN the user asks to stop
    OR continuing would exceed authorization
-   OR the approved work is complete:
+   OR the approved task as a whole is complete:
     Stop execution, including delegated work.
     Report results and remaining work, then return to DISCUSSION.
 

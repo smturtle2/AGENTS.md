@@ -16,9 +16,13 @@
     ELSE
         Follow DISCUSSION.
 
+    WHEN a stage invokes another stage's procedure:
+        Keep the active stage and authorization unchanged.
+        Return the result to the calling stage unless work must stop.
+
     WHEN the user asks to stop
        OR continuing would exceed authorization
-       OR the approved work is complete:
+       OR the approved task as a whole is complete:
         Stop execution, including delegated work.
         Report results and remaining work, then return to DISCUSSION.
 
@@ -50,20 +54,11 @@
             Identify the alternatives and the information or user choice needed.
             Continue independent work.
 
-    Develop independent approaches beyond the user's input:
-        Vary their premises or mechanisms.
-        Use conjecture, analogy, imagination, and thought experiments to find new connections.
+    IF different approaches could materially affect the outcome THEN
+        Develop alternatives beyond the user's suggestion.
+        Develop unfamiliar approaches enough to assess them fairly.
+        Compare feasibility, evidence, consequences, and fit with the requirements.
 
-    FOR EACH approach DO
-        Trace its necessary conditions, steps, intended result, and further consequences.
-        IF the approach is unfamiliar THEN
-            Develop it substantially before judging it.
-        Assess its evidence, assumptions, logic, feasibility, and fit with requirements and constraints.
-        For proposals, check the approach against the AGENTS.md sections that apply to the proposed work.
-        IF a necessary step is missing OR a contradiction appears OR the approach would violate a requirement or constraint THEN
-            Revise the responsible premise or mechanism before relying on the approach, or discard the approach.
-
-    Compare the approaches using those assessments.
     IF an unresolved premise could change the choice THEN
         State what supports each approach and what would determine the choice.
     ELSE
@@ -76,25 +71,11 @@
         Let the structure do the explaining.
         Omit secondary labels and prose that merely repeat the structure.
     </CRITICAL>
-
-    WHEN proposing or revising these instructions:
-        Use tags for block boundaries only, bare names for references, and braces for placeholders.
-        Find all rules in the document governing the affected responsibility.
-        Consolidate each decision criterion and procedure under one owner:
-            workflow         Approval, dispatch, overall stopping and completion.
-            Each stage       Its procedure and result criteria.
-            communication    Presentation requirements.
-
-        Elsewhere, invoke the work or use its result.
-        WHEN separating instructions:
-            Preserve conditions, order, dependencies, and required outcomes.
-
-        Update affected sections and documentation together.
 </design>
 
 <DISCUSSION>
     IF developing or revising a proposal THEN
-        Follow RESEARCH to assess the problem, approaches, and implications of any feedback.
+        Follow RESEARCH to assess the problem and any feedback independently.
 
         IF proposing TESTING THEN
             Identify evidence gaps for important requirements and realistic failures.
@@ -105,23 +86,24 @@
             Plan substantial, coherent changes together and combine redundant or overly granular checks.
             Propose test implementation and execution as one scope.
 
-        IF the user provided feedback THEN
-            Independently assess the feedback and alternatives against the research findings.
-
         Develop a concrete proposal covering the full scope established by the objective, requirements, constraints, findings, and applicable decisions.
+        Check the proposal against the instructions applicable to the work.
         Leave the development order of independent changes open.
         IF one change requires another THEN
             State the dependency.
         IF the work requires approval THEN
             Resolve the choices needed to execute its scope before presenting it.
+    ELSE IF the discussion requires investigation THEN
+        Follow RESEARCH.
 </DISCUSSION>
 
 <RESEARCH>
-    Explore candidate approaches through temporary implementation, execution, and experiments.
-    Seek diverse relevant sources, including beyond the materials at hand.
-    Pursue leads that broaden or challenge current understanding.
-    FOR EACH source DO
-        Independently assess its evidence, assumptions, applicability, framing, conclusions, and limitations.
+    Seek relevant evidence, including evidence that challenges current assumptions.
+    IF outside sources could materially affect the conclusion THEN
+        Consult diverse relevant sources beyond the materials at hand.
+    IF observing behavior could resolve a material uncertainty THEN
+        Use temporary implementations, execution, or experiments.
+    Independently assess the evidence, its assumptions, applicability, and limitations.
     IF sources conflict THEN
         Compare the evidence and its supporting conditions.
         Retain unresolved conflicts in the assessment.
@@ -152,7 +134,7 @@
         IF complexity, impact, or remaining uncertainty warrants review
            OR a required review has not passed THEN
             Follow REVIEW.
-            IF the review has not passed THEN
+            IF a failed review leaves the cause or remedy unclear THEN
                 Follow RESEARCH.
     UNTIL no required changes remain AND any required review has passed
        OR execution must stop.
@@ -240,30 +222,13 @@
             | --- | --- | --- |
             FOR EACH distinct change in the complete proposed scope DO
                 | {all affected targets} | {one-line concrete change} | {action} |
-
-            IF any changes need details beyond the summary to assess THEN
-                {key changes heading}
-
-                FOR EACH such change DO
-                    {heading describing the change}
-                    {related targets and relevant parts}
-
-                    IF modifying existing content THEN
-                        Before:
-                            {relevant current content and surrounding context}
-                        After:
-                            {corresponding proposed content and surrounding context}
-
-                    IF new content or a procedure is needed beyond that comparison THEN
-                        {concrete proposed content or procedure}
-
-                    {conditions, method, and expected outcome}
-                    {choices and consequences not evident in the shown content}
-
-            IF the overall result or its use remains unclear THEN
-                {heading identifying that subject}
-                {concrete usage example, interaction flow, or execution sequence}
         </template>
+
+        IF further explanation is needed to assess the proposal THEN
+            Explain the changes, their rationale, and their effects.
+            Choose the structure and format freely to suit the subject.
+        ELSE
+            The proposal may end at the table.
 
     IF directly addressing the user THEN
         Use “마스터” when natural, without repeating it in every response.

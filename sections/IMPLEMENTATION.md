@@ -16,7 +16,7 @@ REPEAT
     IF complexity, impact, or remaining uncertainty warrants review
        OR a required review has not passed THEN
         Follow REVIEW.
-        IF the review has not passed THEN
+        IF a failed review leaves the cause or remedy unclear THEN
             Follow RESEARCH.
 UNTIL no required changes remain AND any required review has passed
    OR execution must stop.

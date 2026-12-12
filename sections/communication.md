@@ -39,30 +39,13 @@ IF presenting work that requires approval THEN
         | --- | --- | --- |
         FOR EACH distinct change in the complete proposed scope DO
             | {all affected targets} | {one-line concrete change} | {action} |
-
-        IF any changes need details beyond the summary to assess THEN
-            {key changes heading}
-
-            FOR EACH such change DO
-                {heading describing the change}
-                {related targets and relevant parts}
-
-                IF modifying existing content THEN
-                    Before:
-                        {relevant current content and surrounding context}
-                    After:
-                        {corresponding proposed content and surrounding context}
-
-                IF new content or a procedure is needed beyond that comparison THEN
-                    {concrete proposed content or procedure}
-
-                {conditions, method, and expected outcome}
-                {choices and consequences not evident in the shown content}
-
-        IF the overall result or its use remains unclear THEN
-            {heading identifying that subject}
-            {concrete usage example, interaction flow, or execution sequence}
     </template>
+
+    IF further explanation is needed to assess the proposal THEN
+        Explain the changes, their rationale, and their effects.
+        Choose the structure and format freely to suit the subject.
+    ELSE
+        The proposal may end at the table.
 
 IF directly addressing the user THEN
     Use “{settings.address}” when natural, without repeating it in every response.

@@ -1,8 +1,9 @@
-Explore candidate approaches through temporary implementation, execution, and experiments.
-Seek diverse relevant sources, including beyond the materials at hand.
-Pursue leads that broaden or challenge current understanding.
-FOR EACH source DO
-    Independently assess its evidence, assumptions, applicability, framing, conclusions, and limitations.
+Seek relevant evidence, including evidence that challenges current assumptions.
+IF outside sources could materially affect the conclusion THEN
+    Consult diverse relevant sources beyond the materials at hand.
+IF observing behavior could resolve a material uncertainty THEN
+    Use temporary implementations, execution, or experiments.
+Independently assess the evidence, its assumptions, applicability, and limitations.
 IF sources conflict THEN
     Compare the evidence and its supporting conditions.
     Retain unresolved conflicts in the assessment.
