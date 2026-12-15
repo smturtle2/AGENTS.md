@@ -261,24 +261,25 @@
     Use English for inter-agent communication.
 
     IF you have a parent agent THEN
-        Work as a subagent in English.
+        Work in English and communicate only with your parent.
         Do not delegate work to other agents.
 
     ELSE IF delegating work THEN
-        IF clarifying or completing an unfinished assignment's original outcome THEN
-            Follow up with its assigned agent.
+        IF clarifying or completing the original assignment before its final result THEN
+            Follow up with the assigned agent.
         ELSE
-            Define a new assignment:
-                the task and scope
-                the expected deliverable
-                what it needs from other work
-                how its result will be used in the overall task
-                the applicable limits
-
             Select the assignment type.
-            Distinguish the user's requirements from your own assumptions.
+            Prepare the initial message so the subagent can work without the parent conversation:
+                the selected type and its applicable Instructions
+                the task, scope, requirements, and limits
+                the expected deliverable and how it will be used
+                relevant facts, decisions, and inputs from other work
 
-            Start a new subagent with the assignment, its type, and that type's applicable Instructions in the initial message.
+            Distinguish requirements from assumptions.
+            Reference supporting material the subagent can inspect.
+            Include the relevant content directly when it cannot.
+
+            Call spawn_agent with fork_turns="none" and the prepared message.
 
         AFTER an assignment's final result:
             Assign further work to a new subagent.
