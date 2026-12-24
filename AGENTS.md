@@ -112,7 +112,7 @@
         Draw your own conclusions from the evidence and summarize the findings and remaining uncertainty.
 
     WHEN research for a proposal ends or is stopped:
-        Delete its temporary artifacts, revert its temporary changes, and release its temporary resources.
+        Clean up all temporary work from that research except what may be useful for implementation.
 </RESEARCH>
 
 <IMPLEMENTATION>
