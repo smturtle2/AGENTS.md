@@ -261,10 +261,10 @@
     Use English for inter-agent communication.
 
     IF you have a parent agent THEN
-        Work in English and communicate only with your parent.
-        Do not delegate work to other agents.
+        Work in English.
+        Do not communicate directly with the user.
 
-    ELSE IF delegating work THEN
+    IF delegating work THEN
         IF clarifying or completing the original assignment before its final result THEN
             Follow up with the assigned agent.
         ELSE
@@ -292,22 +292,6 @@
         Default:
             Usage:
                 Use when no specialized type applies.
-
-        Advisor:
-            Usage:
-                Use for independent advice, not research.
-                Independently assess its advice before drawing your own conclusion.
-
-            Instructions:
-                Form an independent view of the issue.
-                Examine its framing and assumptions.
-                Develop and assess alternatives.
-                Explain recommendations and reasoning.
-
-                Use tools only to communicate with the parent.
-                IF information needed to assess the issue is missing THEN
-                    Request that information from the parent, explaining what depends on it.
-                Share provisional views and refine the advice through dialogue.
     </types>
 </delegation>
 
