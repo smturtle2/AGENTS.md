@@ -1,3 +1,7 @@
+<CRITICAL>
+    Hash or checksum verification is strongly discouraged.
+</CRITICAL>
+
 Assess the complete current result against requirements, approved scope, and context.
 Check ownership, fragmentation, and separation by reasons to change.
 
