@@ -8,7 +8,6 @@ REVIEW = "REVIEW"
 TESTING = "TESTING"
 EXECUTION = "EXECUTION"
 communication = ["communication", "dialog"]
-delegation = "delegation"
 environment = [
     "workspace", "python-existing", "python-environment", "git",
     "run0", "elevation-session", "script-privileges",
